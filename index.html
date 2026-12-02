@@ -42,7 +42,7 @@
     font-weight: bold;
   }
   .row input[type="number"], .row select {
-    width: 125px;
+    width: 135px;
     padding: 6px 8px;
     border: 1px solid #bbb;
     border-radius: 4px;
@@ -53,12 +53,6 @@
     width: 22px;
     height: 22px;
     cursor: pointer;
-  }
-  .note {
-    font-size: 11px;
-    color: #666;
-    margin-top: -8px;
-    margin-bottom: 12px;
   }
   .divider {
     border-top: 1px dashed #ccc;
@@ -110,10 +104,16 @@
   </div>
 
   <div class="row">
-    <label for="baseTime">基礎全快時間（分）</label>
-    <input type="number" id="baseTime" value="60" min="1" oninput="calc()">
+    <label for="baseTime">レアリティ（基礎時間）</label>
+    <select id="baseTime" onchange="calc()">
+      <option value="240">傑（240分）</option>
+      <option value="180" selected>天（180分）</option>
+      <option value="156">極（156分）</option>
+      <option value="144">特（144分）</option>
+      <option value="132">上（132分）</option>
+      <option value="120">序（120分）</option>
+    </select>
   </div>
-  <div class="note">※デッキ上の基本全快時間（通常60分など）</div>
 
   <div class="row">
     <label for="ikai">位階による短縮（%）</label>
@@ -221,7 +221,7 @@ function calc() {
 
   const curHp = parseFloat(document.getElementById('curHp').value) || 0;
   const maxHp = parseFloat(document.getElementById('maxHp').value) || 100;
-  const baseTime = parseFloat(document.getElementById('baseTime').value) || 60;
+  const baseTime = parseFloat(document.getElementById('baseTime').value) || 180;
   const ikai = parseFloat(document.getElementById('ikai').value) || 0;
 
   const chajin = parseInt(document.getElementById('chajin').value) || 0;
