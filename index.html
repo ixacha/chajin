@@ -3,114 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>戦国IXA 茶人計算機（HP全快時間計算）</title>
+<title>戦国IXA 茶人計算機</title>
 <style>
-  body {
-    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
-    font-size: 14px;
-    color: #333;
-    background-color: #f4f4f0;
-    margin: 0;
-    padding: 16px;
-    display: flex;
-    justify-content: center;
-  }
-  .calc-box {
-    width: 100%;
-    max-width: 480px;
-    background: #fff;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-  }
-  h1 {
-    margin: 0 0 16px 0;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #8b0000;
-    font-size: 18px;
-    color: #8b0000;
-    text-align: center;
-  }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .row label {
-    font-weight: bold;
-  }
-  .row input[type="number"], .row select {
-    width: 145px;
-    padding: 6px 8px;
-    border: 1px solid #bbb;
-    border-radius: 4px;
-    text-align: right;
-    font-size: 14px;
-  }
-  .row input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    cursor: pointer;
-  }
-  /* 剣豪オン時のみ表示する高荷恵の枠 */
-  .sub-row {
-    display: none;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: -4px;
-    margin-bottom: 12px;
-    padding: 8px 10px;
-    background-color: #f9f6f6;
-    border-left: 3px solid #8b0000;
-    border-radius: 0 4px 4px 0;
-  }
-  .sub-row label {
-    font-weight: bold;
-    font-size: 13px;
-    color: #555;
-  }
-  .sub-row select {
-    width: 145px;
-    padding: 5px 6px;
-    border: 1px solid #bbb;
-    border-radius: 4px;
-    text-align: right;
-    font-size: 13px;
-  }
-  .divider {
-    border-top: 1px dashed #ccc;
-    margin: 14px 0;
-  }
-  .result-area {
-    margin-top: 18px;
-    padding: 14px;
-    background: #fff5f5;
-    border: 1px solid #e0b4b4;
-    border-radius: 6px;
-  }
-  .result-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 15px;
-  }
-  .result-item:last-child {
-    margin-bottom: 0;
-  }
-  .result-val {
-    font-weight: bold;
-    color: #b20000;
-    font-size: 18px;
-  }
-  .footer-note {
-    margin-top: 14px;
-    font-size: 11px;
-    color: #777;
-    line-height: 1.5;
-  }
+  body { font-family: "Meiryo", sans-serif; font-size: 14px; color: #333; background: #f4f4f0; margin: 0; padding: 16px; display: flex; justify-content: center; }
+  .calc-box { width: 100%; max-width: 480px; background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 20px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+  h1 { margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid #8b0000; font-size: 18px; color: #8b0000; text-align: center; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .row label { font-weight: bold; }
+  .row input[type="number"], .row select { width: 145px; padding: 6px 8px; border: 1px solid #bbb; border-radius: 4px; text-align: right; font-size: 14px; }
+  .row input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
+  .sub-row { display: none; justify-content: space-between; align-items: center; margin: -4px 0 12px; padding: 8px 10px; background: #f9f6f6; border-left: 3px solid #8b0000; border-radius: 0 4px 4px 0; }
+  .sub-row label { font-weight: bold; font-size: 13px; color: #555; }
+  .sub-row select { width: 145px; padding: 5px 6px; border: 1px solid #bbb; border-radius: 4px; text-align: right; font-size: 13px; }
+  .divider { border-top: 1px dashed #ccc; margin: 14px 0; }
+  .result-area { margin-top: 18px; padding: 14px; background: #fff5f5; border: 1px solid #e0b4b4; border-radius: 6px; }
+  .result-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 15px; }
+  .result-item:last-child { margin-bottom: 0; }
+  .result-val { font-weight: bold; color: #b20000; font-size: 18px; }
+  .saved-time { margin-top: 10px; text-align: right; font-size: 12px; color: #555; font-weight: bold; }
+  .footer-note { margin-top: 12px; font-size: 11px; color: #777; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -120,17 +31,17 @@
 
   <div class="row">
     <label for="curHp">現在のHP</label>
-    <input type="number" id="curHp" value="0" min="0" oninput="calc()">
+    <input type="number" id="curHp" value="0" min="0" oninput="onUserInput()">
   </div>
 
   <div class="row">
     <label for="maxHp">最大HP</label>
-    <input type="number" id="maxHp" value="100" min="1" oninput="calc()">
+    <input type="number" id="maxHp" value="100" min="1" oninput="onUserInput()">
   </div>
 
   <div class="row">
     <label for="baseTime">レアリティ（基礎時間）</label>
-    <select id="baseTime" onchange="calc()">
+    <select id="baseTime" onchange="onUserInput()">
       <option value="240">傑（240分）</option>
       <option value="180" selected>天（180分）</option>
       <option value="156">極（156分）</option>
@@ -142,13 +53,12 @@
 
   <div class="row">
     <label for="kengo">剣豪（回復時間2倍）</label>
-    <input type="checkbox" id="kengo" onchange="calc()">
+    <input type="checkbox" id="kengo" onchange="onUserInput()">
   </div>
 
-  <!-- 剣豪チェック時のみ表示 -->
   <div class="sub-row" id="megumiRow">
     <label for="megumi">└ 高荷恵：慈愛ノ癒術</label>
-    <select id="megumi" onchange="calc()">
+    <select id="megumi" onchange="onUserInput()">
       <option value="0" selected>なし（0%）</option>
       <option value="20">Lv10（20%短縮）</option>
       <option value="25">TR1（25%短縮）</option>
@@ -161,7 +71,7 @@
 
   <div class="row">
     <label for="ikai">位階効果（%）</label>
-    <select id="ikai" onchange="calc()">
+    <select id="ikai" onchange="onUserInput()">
       <option value="0">なし（0%）</option>
       <option value="5">5%</option>
       <option value="10">10%</option>
@@ -178,22 +88,22 @@
 
   <div class="row">
     <label for="chajin">茶人の教え（+15%）</label>
-    <input type="number" id="chajin" value="0" min="0" max="40" oninput="calc()">
+    <input type="number" id="chajin" value="0" min="0" max="40" oninput="onUserInput()">
   </div>
 
   <div class="row">
     <label for="fukuin">天の福音 / 一期一会（+20%）</label>
-    <input type="number" id="fukuin" value="0" min="0" max="40" oninput="calc()">
+    <input type="number" id="fukuin" value="0" min="0" max="40" oninput="onUserInput()">
   </div>
 
   <div class="row">
     <label for="regene">リジェネ（+5%）</label>
-    <input type="number" id="regene" value="0" min="0" max="40" oninput="calc()">
+    <input type="number" id="regene" value="0" min="0" max="40" oninput="onUserInput()">
   </div>
 
   <div class="row">
     <label for="seimei">生命の調べ（+10%・重複不可）</label>
-    <select id="seimei" onchange="calc()">
+    <select id="seimei" onchange="onUserInput()">
       <option value="0" selected>なし</option>
       <option value="1">あり</option>
     </select>
@@ -201,7 +111,7 @@
 
   <div class="row">
     <label for="ryuten">傑：流天絶花（+5%・上限2）</label>
-    <select id="ryuten" onchange="calc()">
+    <select id="ryuten" onchange="onUserInput()">
       <option value="0" selected>0枚（なし）</option>
       <option value="1">1枚（+5%）</option>
       <option value="2">2枚（上限）</option>
@@ -210,7 +120,7 @@
 
   <div class="row">
     <label for="rikyu">傑：千利休（+50%）</label>
-    <select id="rikyu" onchange="calc()">
+    <select id="rikyu" onchange="onUserInput()">
       <option value="0" selected>なし</option>
       <option value="1">あり</option>
     </select>
@@ -227,6 +137,8 @@
     </div>
   </div>
 
+  <div class="saved-time" id="savedTimeDisplay">最終入力日時：未保存</div>
+
   <div class="footer-note">
     ※位階効果は回復速度加算（1 + 位階%）、剣豪は位階無効で計算しています。<br>
     ※スキル・カード効果はすべて乗算で計算しています。
@@ -234,44 +146,44 @@
 </div>
 
 <script>
-// 入力値の保存と復元
-const saveIds = ['maxHp', 'baseTime', 'megumi', 'ikai', 'chajin', 'fukuin', 'regene', 'seimei', 'ryuten', 'rikyu'];
+const saveIds = ['curHp', 'maxHp', 'baseTime', 'megumi', 'ikai', 'chajin', 'fukuin', 'regene', 'seimei', 'ryuten', 'rikyu'];
 const checkIds = ['kengo'];
+
+function formatNow() {
+  const n = new Date();
+  const pad = v => String(v).padStart(2, '0');
+  return `${n.getFullYear()}/${pad(n.getMonth() + 1)}/${pad(n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
+}
 
 function loadSettings() {
   saveIds.forEach(id => {
     const saved = localStorage.getItem('ixa_calc_' + id);
     if (saved !== null) {
-      // 以前のチェックボックス形式（true/false）が保存されていた場合の互換処理
-      if (saved === 'true') {
-        document.getElementById(id).value = '1';
-      } else if (saved === 'false') {
-        document.getElementById(id).value = '0';
-      } else {
-        document.getElementById(id).value = saved;
-      }
+      document.getElementById(id).value = (saved === 'true') ? '1' : (saved === 'false') ? '0' : saved;
     }
   });
   checkIds.forEach(id => {
     const saved = localStorage.getItem('ixa_calc_' + id);
-    if (saved !== null) {
-      document.getElementById(id).checked = (saved === 'true');
-    }
+    if (saved !== null) document.getElementById(id).checked = (saved === 'true');
   });
+  const savedTime = localStorage.getItem('ixa_calc_updated_at');
+  if (savedTime) document.getElementById('savedTimeDisplay').textContent = '最終入力日時：' + savedTime;
 }
 
 function saveSettings() {
-  saveIds.forEach(id => {
-    localStorage.setItem('ixa_calc_' + id, document.getElementById(id).value);
-  });
-  checkIds.forEach(id => {
-    localStorage.setItem('ixa_calc_' + id, document.getElementById(id).checked);
-  });
+  saveIds.forEach(id => localStorage.setItem('ixa_calc_' + id, document.getElementById(id).value));
+  checkIds.forEach(id => localStorage.setItem('ixa_calc_' + id, document.getElementById(id).checked));
+  const nowStr = formatNow();
+  localStorage.setItem('ixa_calc_updated_at', nowStr);
+  document.getElementById('savedTimeDisplay').textContent = '最終入力日時：' + nowStr;
+}
+
+function onUserInput() {
+  saveSettings();
+  calc();
 }
 
 function calc() {
-  saveSettings();
-
   const curHp = parseFloat(document.getElementById('curHp').value) || 0;
   const maxHp = parseFloat(document.getElementById('maxHp').value) || 100;
   const baseTime = parseFloat(document.getElementById('baseTime').value) || 180;
@@ -279,7 +191,6 @@ function calc() {
   const megumiCut = parseFloat(document.getElementById('megumi').value) || 0;
   const ikai = parseFloat(document.getElementById('ikai').value) || 0;
 
-  // 剣豪チェック時のみ高荷恵の選択欄を表示
   document.getElementById('megumiRow').style.display = isKengo ? 'flex' : 'none';
 
   const chajin = parseInt(document.getElementById('chajin').value) || 0;
@@ -290,51 +201,31 @@ function calc() {
   const rikyu = parseInt(document.getElementById('rikyu').value) || 0;
 
   const missingHp = Math.max(0, maxHp - curHp);
-
   if (missingHp === 0) {
     document.getElementById('resPerMin').textContent = "全快済み";
     document.getElementById('resTime').textContent = "0分 0.00秒";
     return;
   }
 
-  // 剣豪の場合は基礎時間が2倍、高荷恵の短縮を適用、かつ位階効果は無効
-  const kengoMultiplier = isKengo ? 2 : 1;
-  const megumiMultiplier = isKengo ? (1 - megumiCut / 100) : 1;
-  const ikaiMultiplier = isKengo ? 1 : (1 + ikai / 100);
+  const kengoMult = isKengo ? 2 : 1;
+  const megumiMult = isKengo ? (1 - megumiCut / 100) : 1;
+  const ikaiMult = isKengo ? 1 : (1 + ikai / 100);
 
-  // 基礎速度（HP/分）
-  const effectiveBaseTime = baseTime * kengoMultiplier * megumiMultiplier;
-  const baseSpeed = (maxHp / effectiveBaseTime) * ikaiMultiplier;
+  const baseSpeed = (maxHp / (baseTime * kengoMult * megumiMult)) * ikaiMult;
+  const skillMult = Math.pow(1.15, chajin) * Math.pow(1.20, fukuin) * Math.pow(1.05, regene) * Math.pow(1.10, seimei) * Math.pow(1.05, ryuten) * Math.pow(1.50, rikyu);
+  const actualSpeed = baseSpeed * skillMult;
 
-  // スキル倍率（乗算）
-  const skillMultiplier = Math.pow(1.15, chajin)
-                        * Math.pow(1.20, fukuin)
-                        * Math.pow(1.05, regene)
-                        * Math.pow(1.10, seimei)
-                        * Math.pow(1.05, ryuten)
-                        * Math.pow(1.50, rikyu);
-
-  const actualSpeed = baseSpeed * skillMultiplier;
-
-  // 残り時間（小数点第2位まで表示）
-  const remainMinutes = missingHp / actualSpeed;
-  const totalSeconds = remainMinutes * 60;
-
-  const hours = Math.floor(totalSeconds / 3600);
-  const mins = Math.floor((totalSeconds % 3600) / 60);
-  const secs = (totalSeconds % 60).toFixed(2);
-
-  let timeStr = "";
-  if (hours > 0) timeStr += hours + "時間 ";
-  timeStr += mins + "分 " + secs + "秒";
+  const totalSec = (missingHp / actualSpeed) * 60;
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = (totalSec % 60).toFixed(2);
 
   document.getElementById('resPerMin').textContent = actualSpeed.toFixed(2) + " HP/分";
-  document.getElementById('resTime').textContent = timeStr;
+  document.getElementById('resTime').textContent = (h > 0 ? h + "時間 " : "") + m + "分 " + s + "秒";
 }
 
 loadSettings();
 calc();
 </script>
-
 </body>
 </html>
