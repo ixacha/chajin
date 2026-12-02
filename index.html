@@ -172,12 +172,8 @@
       <span class="result-val" id="resPerMin">-</span>
     </div>
     <div class="result-item">
-      <span>全快までの残り時間：</span>
+      <span>全快までの所要時間：</span>
       <span class="result-val" id="resTime">-</span>
-    </div>
-    <div class="result-item">
-      <span>回復完了予定時刻：</span>
-      <span class="result-val" id="resEnd">-</span>
     </div>
   </div>
 
@@ -236,7 +232,6 @@ function calc() {
   if (missingHp === 0) {
     document.getElementById('resPerMin').textContent = "全快済み";
     document.getElementById('resTime').textContent = "0分 0秒";
-    document.getElementById('resEnd').textContent = "完了";
     return;
   }
 
@@ -263,15 +258,8 @@ function calc() {
   if (hours > 0) timeStr += hours + "時間 ";
   timeStr += mins + "分 " + secs + "秒";
 
-  const now = new Date();
-  const endDate = new Date(now.getTime() + totalSeconds * 1000);
-  const endH = String(endDate.getHours()).padStart(2, '0');
-  const endM = String(endDate.getMinutes()).padStart(2, '0');
-  const endS = String(endDate.getSeconds()).padStart(2, '0');
-
   document.getElementById('resPerMin').textContent = actualSpeed.toFixed(2) + " HP/分";
   document.getElementById('resTime').textContent = timeStr;
-  document.getElementById('resEnd').textContent = `${endH}:${endM}:${endS}`;
 }
 
 loadSettings();
