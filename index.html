@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>戦国IXA 茶人計算機（HP全快時間計算）</title>
+<style>
+  body {
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size: 14px;
+    color: #333;
+    background-color: #f4f4f0;
+    margin: 0;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .calc-box {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  }
+  h1 {
+    margin: 0 0 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #8b0000;
+    font-size: 18px;
+    color: #8b0000;
+    text-align: center;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .row label {
+    font-weight: bold;
+  }
+  .row input[type="number"], .row select {
+    width: 115px;
+    padding: 6px 8px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    text-align: right;
+    font-size: 15px;
+  }
+  .row input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+  }
+  .note {
+    font-size: 11px;
+    color: #666;
+    margin-top: -8px;
+    margin-bottom: 12px;
+  }
+  .divider {
+    border-top: 1px dashed #ccc;
+    margin: 14px 0;
+  }
+  .result-area {
+    margin-top: 18px;
+    padding: 14px;
+    background: #fff5f5;
+    border: 1px solid #e0b4b4;
+    border-radius: 6px;
+  }
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .result-item:last-child {
+    margin-bottom: 0;
+  }
+  .result-val {
+    font-weight: bold;
+    color: #b20000;
+    font-size: 18px;
+  }
+  .footer-note {
+    margin-top: 14px;
+    font-size: 11px;
+    color: #777;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="calc-box">
+  <h1>戦国IXA 茶人計算機</h1>
+
+  <div class="row">
+    <label for="curHp">現在のHP</label>
+    <input type="number" id="curHp" value="0" min="0" oninput="calc()">
+  </div>
+
+  <div class="row">
+    <label for="maxHp">最大HP</label>
+    <input type="number" id="maxHp" value="100" min="1" oninput="calc()">
+  </div>
+
+  <div class="row">
+    <label for="baseTime">基礎全快時間（分）</label>
+    <input type="number" id="baseTime" value="60" min="1" oninput="calc()">
+  </div>
+  <div class="note">※デッキ上の基本全快時間（通常60分など）</div>
+
+  <div class="row">
+    <label for="ikai">位階による短縮（%）</label>
+    <select id="ikai" onchange="calc()">
+      <option value="0">なし（0%）</option>
+      <option value="5">-5%</option>
+      <option value="10">-10%</option>
+      <option value="15">-15%</option>
+      <option value="20">-20%</option>
+      <option value="25">-25%</option>
+      <option value="30">-30%</option>
+      <option value="35" selected>-35%（最大）</option>
+    </select>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="row">
+    <label for="chajin">茶人の教え（+15%）数</label>
+    <input type="number" id="chajin" value="0" min="0" max="40" oninput="calc()">
+  </div>
+
+  <div class="row">
+    <label for="fukuin">天の福音 / 一期一会（+20%）数</label>
+    <input type="number" id="fukuin" value="0" min="0" max="40" oninput="calc()">
+  </div>
+
+  <div class="row">
+    <label for="regene">リジェネ（+5%）数</label>
+    <input type="number" id="regene" value="0" min="0" max="40" oninput="calc()">
+  </div>
+
+  <div class="row">
+    <label for="seimei">生命の調べ（+10%・重複不可）</label>
+    <input type="checkbox" id="seimei" onchange="calc()">
+  </div>
+
+  <div class="result-area">
+    <div class="result-item">
+      <span>1分あたりの回復量：</span>
+      <span class="result-val" id="resPerMin">-</span>
+    </div>
+    <div class="result-item">
+      <span>全快までの残り時間：</span>
+      <span class="result-val" id="resTime">-</span>
+    </div>
+    <div class="result-item">
+      <span>回復完了予定時刻：</span>
+      <span class="result-val" id="resEnd">-</span>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    ※スキル効果はすべて乗算で計算しています。<br>
+    ※入力した数値はお使いのブラウザに自動保存されます。
+  </div>
+</div>
+
+<script>
+// 入力値の保存と復元
+const saveIds = ['maxHp', 'baseTime', 'ikai', 'chajin', 'fukuin', 'regene'];
+
+function loadSettings() {
+  saveIds.forEach(id => {
+    const saved = localStorage.getItem('ixa_calc_' + id);
+    if (saved !== null) {
+      document.getElementById(id).value = saved;
+    }
+  });
+  const savedSeimei = localStorage.getItem('ixa_calc_seimei');
+  if (savedSeimei !== null) {
+    document.getElementById('seimei').checked = (savedSeimei === 'true');
+  }
+}
+
+function saveSettings() {
+  saveIds.forEach(id => {
+    localStorage.setItem('ixa_calc_' + id, document.getElementById(id).value);
+  });
+  localStorage.setItem('ixa_calc_seimei', document.getElementById('seimei').checked);
+}
+
+function calc() {
+  saveSettings();
+
+  const curHp = parseFloat(document.getElementById('curHp').value) || 0;
+  const maxHp = parseFloat(document.getElementById('maxHp').value) || 100;
+  const baseTime = parseFloat(document.getElementById('baseTime').value) || 60;
+  const ikai = parseFloat(document.getElementById('ikai').value) || 0;
+
+  const chajin = parseInt(document.getElementById('chajin').value) || 0;
+  const fukuin = parseInt(document.getElementById('fukuin').value) || 0;
+  const regene = parseInt(document.getElementById('regene').value) || 0;
+  const seimei = document.getElementById('seimei').checked ? 1 : 0;
+
+  const missingHp = Math.max(0, maxHp - curHp);
+
+  if (missingHp === 0) {
+    document.getElementById('resPerMin').textContent = "全快済み";
+    document.getElementById('resTime').textContent = "0分 0秒";
+    document.getElementById('resEnd').textContent = "完了";
+    return;
+  }
+
+  const effectiveBaseTime = baseTime * (1 - ikai / 100);
+  const baseSpeed = maxHp / effectiveBaseTime;
+
+  const multiplier = Math.pow(1.15, chajin)
+                   * Math.pow(1.20, fukuin)
+                   * Math.pow(1.05, regene)
+                   * Math.pow(1.10, seimei);
+
+  const actualSpeed = baseSpeed * multiplier;
+
+  const remainMinutes = missingHp / actualSpeed;
+  const totalSeconds = Math.ceil(remainMinutes * 60);
+
+  const hours = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+
+  let timeStr = "";
+  if (hours > 0) timeStr += hours + "時間 ";
+  timeStr += mins + "分 " + secs + "秒";
+
+  const now = new Date();
+  const endDate = new Date(now.getTime() + totalSeconds * 1000);
+  const endH = String(endDate.getHours()).padStart(2, '0');
+  const endM = String(endDate.getMinutes()).padStart(2, '0');
+  const endS = String(endDate.getSeconds()).padStart(2, '0');
+
+  document.getElementById('resPerMin').textContent = actualSpeed.toFixed(2) + " HP/分";
+  document.getElementById('resTime').textContent = timeStr;
+  document.getElementById('resEnd').textContent = `${endH}:${endM}:${endS}`;
+}
+
+loadSettings();
+calc();
+</script>
+
+</body>
+</html>
