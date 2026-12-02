@@ -42,12 +42,12 @@
     font-weight: bold;
   }
   .row input[type="number"], .row select {
-    width: 115px;
+    width: 125px;
     padding: 6px 8px;
     border: 1px solid #bbb;
     border-radius: 4px;
     text-align: right;
-    font-size: 15px;
+    font-size: 14px;
   }
   .row input[type="checkbox"] {
     width: 22px;
@@ -125,7 +125,8 @@
       <option value="20">-20%</option>
       <option value="25">-25%</option>
       <option value="30">-30%</option>
-      <option value="35" selected>-35%（最大）</option>
+      <option value="35">-35%</option>
+      <option value="40" selected>-40%（最大）</option>
     </select>
   </div>
 
@@ -151,6 +152,15 @@
     <input type="checkbox" id="seimei" onchange="calc()">
   </div>
 
+  <div class="row">
+    <label for="ryuten">傑：流天絶花（+5%・上限2）</label>
+    <select id="ryuten" onchange="calc()">
+      <option value="0" selected>0枚（なし）</option>
+      <option value="1">1枚（+5%）</option>
+      <option value="2">2枚（上限）</option>
+    </select>
+  </div>
+
   <div class="result-area">
     <div class="result-item">
       <span>1分あたりの回復量：</span>
@@ -167,14 +177,14 @@
   </div>
 
   <div class="footer-note">
-    ※スキル効果はすべて乗算で計算しています。<br>
+    ※スキル・カード効果はすべて乗算で計算しています。<br>
     ※入力した数値はお使いのブラウザに自動保存されます。
   </div>
 </div>
 
 <script>
 // 入力値の保存と復元
-const saveIds = ['maxHp', 'baseTime', 'ikai', 'chajin', 'fukuin', 'regene'];
+const saveIds = ['maxHp', 'baseTime', 'ikai', 'chajin', 'fukuin', 'regene', 'ryuten'];
 
 function loadSettings() {
   saveIds.forEach(id => {
@@ -208,6 +218,7 @@ function calc() {
   const fukuin = parseInt(document.getElementById('fukuin').value) || 0;
   const regene = parseInt(document.getElementById('regene').value) || 0;
   const seimei = document.getElementById('seimei').checked ? 1 : 0;
+  const ryuten = parseInt(document.getElementById('ryuten').value) || 0;
 
   const missingHp = Math.max(0, maxHp - curHp);
 
@@ -224,7 +235,8 @@ function calc() {
   const multiplier = Math.pow(1.15, chajin)
                    * Math.pow(1.20, fukuin)
                    * Math.pow(1.05, regene)
-                   * Math.pow(1.10, seimei);
+                   * Math.pow(1.10, seimei)
+                   * Math.pow(1.05, ryuten);
 
   const actualSpeed = baseSpeed * multiplier;
 
