@@ -116,22 +116,22 @@
   </div>
 
   <div class="row">
-    <label for="kengo">対象武将が剣豪（回復時間2倍）</label>
+    <label for="kengo">対象武将が剣豪（2倍・位階無効）</label>
     <input type="checkbox" id="kengo" onchange="calc()">
   </div>
 
   <div class="row">
-    <label for="ikai">位階による短縮（%）</label>
+    <label for="ikai">位階効果（%）</label>
     <select id="ikai" onchange="calc()">
       <option value="0">なし（0%）</option>
-      <option value="5">-5%</option>
-      <option value="10">-10%</option>
-      <option value="15">-15%</option>
-      <option value="20">-20%</option>
-      <option value="25">-25%</option>
-      <option value="30">-30%</option>
-      <option value="35">-35%</option>
-      <option value="40" selected>-40%（最大）</option>
+      <option value="5">5%</option>
+      <option value="10">10%</option>
+      <option value="15">15%</option>
+      <option value="20">20%</option>
+      <option value="25">25%</option>
+      <option value="30">30%</option>
+      <option value="35">35%</option>
+      <option value="40" selected>40%（最大）</option>
     </select>
   </div>
 
@@ -183,8 +183,8 @@
   </div>
 
   <div class="footer-note">
-    ※スキル・カード効果はすべて乗算で計算しています。<br>
-    ※入力した数値はお使いのブラウザに自動保存されます。
+    ※位階効果は回復速度加算（1 + 位階%）、剣豪は位階無効で計算しています。<br>
+    ※スキル・カード効果はすべて乗算で計算しています。
   </div>
 </div>
 
@@ -241,20 +241,24 @@ function calc() {
     return;
   }
 
-  // 剣豪の場合は基礎時間が2倍
+  // 剣豪の場合は基礎時間が2倍、かつ位階効果は無効
   const kengoMultiplier = isKengo ? 2 : 1;
-  const effectiveBaseTime = baseTime * kengoMultiplier * (1 - ikai / 100);
-  const baseSpeed = maxHp / effectiveBaseTime;
+  const ikaiMultiplier = isKengo ? 1 : (1 + ikai / 100);
 
-  const multiplier = Math.pow(1.15, chajin)
-                   * Math.pow(1.20, fukuin)
-                   * Math.pow(1.05, regene)
-                   * Math.pow(1.10, seimei)
-                   * Math.pow(1.05, ryuten)
-                   * Math.pow(1.50, rikyu);
+  // 基礎速度（HP/分）
+  const baseSpeed = (maxHp / (baseTime * kengoMultiplier)) * ikaiMultiplier;
 
-  const actualSpeed = baseSpeed * multiplier;
+  // スキル倍率（乗算）
+  const skillMultiplier = Math.pow(1.15, chajin)
+                        * Math.pow(1.20, fukuin)
+                        * Math.pow(1.05, regene)
+                        * Math.pow(1.10, seimei)
+                        * Math.pow(1.05, ryuten)
+                        * Math.pow(1.50, rikyu);
 
+  const actualSpeed = baseSpeed * skillMultiplier;
+
+  // 残り時間（秒）
   const remainMinutes = missingHp / actualSpeed;
   const totalSeconds = Math.ceil(remainMinutes * 60);
 
