@@ -116,6 +116,11 @@
   </div>
 
   <div class="row">
+    <label for="kengo">対象武将が剣豪（回復時間2倍）</label>
+    <input type="checkbox" id="kengo" onchange="calc()">
+  </div>
+
+  <div class="row">
     <label for="ikai">位階による短縮（%）</label>
     <select id="ikai" onchange="calc()">
       <option value="0">なし（0%）</option>
@@ -186,7 +191,7 @@
 <script>
 // 入力値の保存と復元
 const saveIds = ['maxHp', 'baseTime', 'ikai', 'chajin', 'fukuin', 'regene', 'ryuten'];
-const checkIds = ['seimei', 'rikyu'];
+const checkIds = ['kengo', 'seimei', 'rikyu'];
 
 function loadSettings() {
   saveIds.forEach(id => {
@@ -218,6 +223,7 @@ function calc() {
   const curHp = parseFloat(document.getElementById('curHp').value) || 0;
   const maxHp = parseFloat(document.getElementById('maxHp').value) || 100;
   const baseTime = parseFloat(document.getElementById('baseTime').value) || 180;
+  const isKengo = document.getElementById('kengo').checked;
   const ikai = parseFloat(document.getElementById('ikai').value) || 0;
 
   const chajin = parseInt(document.getElementById('chajin').value) || 0;
@@ -235,7 +241,9 @@ function calc() {
     return;
   }
 
-  const effectiveBaseTime = baseTime * (1 - ikai / 100);
+  // 剣豪の場合は基礎時間が2倍
+  const kengoMultiplier = isKengo ? 2 : 1;
+  const effectiveBaseTime = baseTime * kengoMultiplier * (1 - ikai / 100);
   const baseSpeed = maxHp / effectiveBaseTime;
 
   const multiplier = Math.pow(1.15, chajin)
