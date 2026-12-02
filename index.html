@@ -237,7 +237,7 @@ function calc() {
 
   if (missingHp === 0) {
     document.getElementById('resPerMin').textContent = "全快済み";
-    document.getElementById('resTime').textContent = "0分 0秒";
+    document.getElementById('resTime').textContent = "0分 0.00秒";
     return;
   }
 
@@ -258,13 +258,13 @@ function calc() {
 
   const actualSpeed = baseSpeed * skillMultiplier;
 
-  // 残り時間（秒）
+  // 残り時間（小数点第2位まで表示）
   const remainMinutes = missingHp / actualSpeed;
-  const totalSeconds = Math.ceil(remainMinutes * 60);
+  const totalSeconds = remainMinutes * 60;
 
   const hours = Math.floor(totalSeconds / 3600);
   const mins = Math.floor((totalSeconds % 3600) / 60);
-  const secs = totalSeconds % 60;
+  const secs = (totalSeconds % 60).toFixed(2);
 
   let timeStr = "";
   if (hours > 0) timeStr += hours + "時間 ";
