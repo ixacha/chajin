@@ -161,6 +161,11 @@
     </select>
   </div>
 
+  <div class="row">
+    <label for="rikyu">傑：千利休（+50%）</label>
+    <input type="checkbox" id="rikyu" onchange="calc()">
+  </div>
+
   <div class="result-area">
     <div class="result-item">
       <span>1分あたりの回復量：</span>
@@ -185,6 +190,7 @@
 <script>
 // 入力値の保存と復元
 const saveIds = ['maxHp', 'baseTime', 'ikai', 'chajin', 'fukuin', 'regene', 'ryuten'];
+const checkIds = ['seimei', 'rikyu'];
 
 function loadSettings() {
   saveIds.forEach(id => {
@@ -193,17 +199,21 @@ function loadSettings() {
       document.getElementById(id).value = saved;
     }
   });
-  const savedSeimei = localStorage.getItem('ixa_calc_seimei');
-  if (savedSeimei !== null) {
-    document.getElementById('seimei').checked = (savedSeimei === 'true');
-  }
+  checkIds.forEach(id => {
+    const saved = localStorage.getItem('ixa_calc_' + id);
+    if (saved !== null) {
+      document.getElementById(id).checked = (saved === 'true');
+    }
+  });
 }
 
 function saveSettings() {
   saveIds.forEach(id => {
     localStorage.setItem('ixa_calc_' + id, document.getElementById(id).value);
   });
-  localStorage.setItem('ixa_calc_seimei', document.getElementById('seimei').checked);
+  checkIds.forEach(id => {
+    localStorage.setItem('ixa_calc_' + id, document.getElementById(id).checked);
+  });
 }
 
 function calc() {
@@ -219,6 +229,7 @@ function calc() {
   const regene = parseInt(document.getElementById('regene').value) || 0;
   const seimei = document.getElementById('seimei').checked ? 1 : 0;
   const ryuten = parseInt(document.getElementById('ryuten').value) || 0;
+  const rikyu = document.getElementById('rikyu').checked ? 1 : 0;
 
   const missingHp = Math.max(0, maxHp - curHp);
 
@@ -236,7 +247,8 @@ function calc() {
                    * Math.pow(1.20, fukuin)
                    * Math.pow(1.05, regene)
                    * Math.pow(1.10, seimei)
-                   * Math.pow(1.05, ryuten);
+                   * Math.pow(1.05, ryuten)
+                   * Math.pow(1.50, rikyu);
 
   const actualSpeed = baseSpeed * multiplier;
 
