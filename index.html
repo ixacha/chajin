@@ -193,7 +193,10 @@
 
   <div class="row">
     <label for="seimei">生命の調べ（+10%・重複不可）</label>
-    <input type="checkbox" id="seimei" onchange="calc()">
+    <select id="seimei" onchange="calc()">
+      <option value="0" selected>なし</option>
+      <option value="1">あり</option>
+    </select>
   </div>
 
   <div class="row">
@@ -207,7 +210,10 @@
 
   <div class="row">
     <label for="rikyu">傑：千利休（+50%）</label>
-    <input type="checkbox" id="rikyu" onchange="calc()">
+    <select id="rikyu" onchange="calc()">
+      <option value="0" selected>なし</option>
+      <option value="1">あり</option>
+    </select>
   </div>
 
   <div class="result-area">
@@ -229,14 +235,21 @@
 
 <script>
 // 入力値の保存と復元
-const saveIds = ['maxHp', 'baseTime', 'megumi', 'ikai', 'chajin', 'fukuin', 'regene', 'ryuten'];
-const checkIds = ['kengo', 'seimei', 'rikyu'];
+const saveIds = ['maxHp', 'baseTime', 'megumi', 'ikai', 'chajin', 'fukuin', 'regene', 'seimei', 'ryuten', 'rikyu'];
+const checkIds = ['kengo'];
 
 function loadSettings() {
   saveIds.forEach(id => {
     const saved = localStorage.getItem('ixa_calc_' + id);
     if (saved !== null) {
-      document.getElementById(id).value = saved;
+      // 以前のチェックボックス形式（true/false）が保存されていた場合の互換処理
+      if (saved === 'true') {
+        document.getElementById(id).value = '1';
+      } else if (saved === 'false') {
+        document.getElementById(id).value = '0';
+      } else {
+        document.getElementById(id).value = saved;
+      }
     }
   });
   checkIds.forEach(id => {
@@ -272,9 +285,9 @@ function calc() {
   const chajin = parseInt(document.getElementById('chajin').value) || 0;
   const fukuin = parseInt(document.getElementById('fukuin').value) || 0;
   const regene = parseInt(document.getElementById('regene').value) || 0;
-  const seimei = document.getElementById('seimei').checked ? 1 : 0;
+  const seimei = parseInt(document.getElementById('seimei').value) || 0;
   const ryuten = parseInt(document.getElementById('ryuten').value) || 0;
-  const rikyu = document.getElementById('rikyu').checked ? 1 : 0;
+  const rikyu = parseInt(document.getElementById('rikyu').value) || 0;
 
   const missingHp = Math.max(0, maxHp - curHp);
 
