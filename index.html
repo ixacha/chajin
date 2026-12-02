@@ -42,7 +42,7 @@
     font-weight: bold;
   }
   .row input[type="number"], .row select {
-    width: 135px;
+    width: 145px;
     padding: 6px 8px;
     border: 1px solid #bbb;
     border-radius: 4px;
@@ -53,6 +53,31 @@
     width: 22px;
     height: 22px;
     cursor: pointer;
+  }
+  /* 剣豪オン時のみ表示する高荷恵の枠 */
+  .sub-row {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: -4px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background-color: #f9f6f6;
+    border-left: 3px solid #8b0000;
+    border-radius: 0 4px 4px 0;
+  }
+  .sub-row label {
+    font-weight: bold;
+    font-size: 13px;
+    color: #555;
+  }
+  .sub-row select {
+    width: 145px;
+    padding: 5px 6px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    text-align: right;
+    font-size: 13px;
   }
   .divider {
     border-top: 1px dashed #ccc;
@@ -118,6 +143,20 @@
   <div class="row">
     <label for="kengo">剣豪（回復時間2倍）</label>
     <input type="checkbox" id="kengo" onchange="calc()">
+  </div>
+
+  <!-- 剣豪チェック時のみ表示 -->
+  <div class="sub-row" id="megumiRow">
+    <label for="megumi">└ 高荷恵：慈愛ノ癒術</label>
+    <select id="megumi" onchange="calc()">
+      <option value="0" selected>なし（0%）</option>
+      <option value="20">Lv10（20%短縮）</option>
+      <option value="25">TR1（25%短縮）</option>
+      <option value="35">TR2（35%短縮）</option>
+      <option value="50">TR3（50%短縮）</option>
+      <option value="60">TR4（60%短縮）</option>
+      <option value="75">TR5（75%短縮）</option>
+    </select>
   </div>
 
   <div class="row">
@@ -190,7 +229,7 @@
 
 <script>
 // 入力値の保存と復元
-const saveIds = ['maxHp', 'baseTime', 'ikai', 'chajin', 'fukuin', 'regene', 'ryuten'];
+const saveIds = ['maxHp', 'baseTime', 'megumi', 'ikai', 'chajin', 'fukuin', 'regene', 'ryuten'];
 const checkIds = ['kengo', 'seimei', 'rikyu'];
 
 function loadSettings() {
@@ -224,7 +263,11 @@ function calc() {
   const maxHp = parseFloat(document.getElementById('maxHp').value) || 100;
   const baseTime = parseFloat(document.getElementById('baseTime').value) || 180;
   const isKengo = document.getElementById('kengo').checked;
+  const megumiCut = parseFloat(document.getElementById('megumi').value) || 0;
   const ikai = parseFloat(document.getElementById('ikai').value) || 0;
+
+  // 剣豪チェック時のみ高荷恵の選択欄を表示
+  document.getElementById('megumiRow').style.display = isKengo ? 'flex' : 'none';
 
   const chajin = parseInt(document.getElementById('chajin').value) || 0;
   const fukuin = parseInt(document.getElementById('fukuin').value) || 0;
@@ -241,12 +284,14 @@ function calc() {
     return;
   }
 
-  // 剣豪の場合は基礎時間が2倍、かつ位階効果は無効
+  // 剣豪の場合は基礎時間が2倍、高荷恵の短縮を適用、かつ位階効果は無効
   const kengoMultiplier = isKengo ? 2 : 1;
+  const megumiMultiplier = isKengo ? (1 - megumiCut / 100) : 1;
   const ikaiMultiplier = isKengo ? 1 : (1 + ikai / 100);
 
   // 基礎速度（HP/分）
-  const baseSpeed = (maxHp / (baseTime * kengoMultiplier)) * ikaiMultiplier;
+  const effectiveBaseTime = baseTime * kengoMultiplier * megumiMultiplier;
+  const baseSpeed = (maxHp / effectiveBaseTime) * ikaiMultiplier;
 
   // スキル倍率（乗算）
   const skillMultiplier = Math.pow(1.15, chajin)
