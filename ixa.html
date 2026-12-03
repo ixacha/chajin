@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>戦国IXA 簡易火力シミュレータ</title>
+<style>
+  body { font-family: sans-serif; background: #1e1e1e; color: #f0f0f0; padding: 20px; }
+  .card { background: #2d2d2d; border: 1px solid #444; padding: 15px; margin-bottom: 15px; border-radius: 6px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  input, select { padding: 5px; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 4px; }
+  input[type="number"] { width: 80px; }
+  .result { background: #1a3a2a; border: 1px solid #2e8b57; padding: 15px; border-radius: 6px; font-size: 1.2em; }
+  .highlight { color: #ffd700; font-weight: bold; font-size: 1.4em; }
+</style>
+</head>
+<body>
+
+<h2>⚔️ 戦国IXA 部隊火力シミュレータ（試作版）</h2>
+
+<div id="unit-container"></div>
+
+<div class="card">
+  <div class="row">
+    <label>兵科相性補正:
+      <select id="affinity" onchange="calc()">
+        <option value="1.0">等倍 (1.0倍)</option>
+        <option value="2.0">有利 (2.0倍)</option>
+        <option value="0.5">不利 (0.5倍)</option>
+      </select>
+    </label>
+    <label>部隊長ボーナス・その他倍率(%): <input type="number" id="extraRate" value="0" oninput="calc()"></label>
+  </div>
+</div>
+
+<div class="result">
+  <div>素攻撃力合計: <span id="baseTotal">0</span></div>
+  <div>スキル期待値倍率: <span id="skillRateTotal">100</span>%</div>
+  <div>最終期待火力: <span id="finalPower" class="highlight">0</span></div>
+</div>
+
+<script>
+// 初期データ（4武将分）
+const container = document.getElementById('unit-container');
+for (let i = 1; i <= 4; i++) {
+  container.innerHTML += `
+    <div class="card">
+      <strong>武将 ${i}</strong>
+      <div class="row">
+        <label>武将攻撃力: <input type="number" id="atk_${i}" value="30000" oninput="calc()"></label>
+        <label>兵士攻撃力: <input type="number" id="solAtk_${i}" value="28" oninput="calc()"></label>
+        <label>指揮兵数: <input type="number" id="solNum_${i}" value="4000" oninput="calc()"></label>
+        <label>兵科適性:
+          <select id="rank_${i}" onchange="calc()">
+            <option value="1.3">SSS (1.30)</option>
+            <option value="1.25">SS (1.25)</option>
+            <option value="1.2">S (1.20)</option>
+            <option value="1.15">A (1.15)</option>
+            <option value="1.1">B (1.10)</option>
+            <option value="1.05">C (1.05)</option>
+            <option value="1.0">D (1.00)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <span>スキル1 発動率(%): <input type="number" id="p1_${i}" value="50" oninput="calc()"> 上昇(%): <input type="number" id="v1_${i}" value="100" oninput="calc()"></span>
+        <span>スキル2 発動率(%): <input type="number" id="p2_${i}" value="50" oninput="calc()"> 上昇(%): <input type="number" id="v2_${i}" value="100" oninput="calc()"></span>
+        <span>スキル3 発動率(%): <input type="number" id="p3_${i}" value="50" oninput="calc()"> 上昇(%): <input type="number" id="v3_${i}" value="100" oninput="calc()"></span>
+      </div>
+    </div>
+  `;
+}
+
+function calc() {
+  let baseTotal = 0;
+  let expectedSkillBonus = 0;
+
+  for (let i = 1; i <= 4; i++) {
+    const atk = Number(document.getElementById(`atk_${i}`).value) || 0;
+    const solAtk = Number(document.getElementById(`solAtk_${i}`).value) || 0;
+    const solNum = Number(document.getElementById(`solNum_${i}`).value) || 0;
+    const rank = Number(document.getElementById(`rank_${i}`).value) || 1.0;
+
+    // 素攻計算：(武将攻撃力 + 兵士攻撃力 × 兵数) × 兵科適性
+    const unitBase = (atk + (solAtk * solNum)) * rank;
+    baseTotal += unitBase;
+
+    // スキル期待値加算
+    for (let s = 1; s <= 3; s++) {
+      const prob = Math.min(100, Number(document.getElementById(`p${s}_${i}`).value) || 0) / 100;
+      const val = Number(document.getElementById(`v${s}_${i}`).value) || 0;
+      expectedSkillBonus += (prob * val);
+    }
+  }
+
+  const affinity = Number(document.getElementById('affinity').value);
+  const extraRate = Number(document.getElementById('extraRate').value) || 0;
+  
+  const totalRate = 100 + expectedSkillBonus + extraRate;
+  const finalPower = Math.floor(baseTotal * (totalRate / 100) * affinity);
+
+  document.getElementById('baseTotal').innerText = Math.floor(baseTotal).toLocaleString();
+  document.getElementById('skillRateTotal').innerText = totalRate.toFixed(1);
+  document.getElementById('finalPower').innerText = finalPower.toLocaleString();
+}
+
+calc();
+</script>
+</body>
+</html>
