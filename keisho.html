@@ -58,13 +58,21 @@
     font-weight: normal;
     margin-bottom: 8px;
     cursor: pointer;
+    font-size: 0.9rem;
   }
   .checkbox-group label:last-child {
     margin-bottom: 0;
   }
-  .checkbox-group input {
+  .checkbox-group input[type="radio"],
+  .checkbox-group input[type="checkbox"] {
     margin-right: 8px;
     transform: scale(1.2);
+  }
+  .type-title {
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    color: #5c3a21;
   }
   button {
     width: 100%;
@@ -130,12 +138,12 @@
 
   <div class="form-group">
     <label for="baseSoldiers">1. 初期指揮兵数（図鑑やWikiの初期値）</label>
-    <input type="number" id="baseSoldiers" placeholder="例: 4200" step="10">
+    <input type="number" id="baseSoldiers" placeholder="例: 4650" step="10">
   </div>
 
   <div class="form-group">
     <label for="currentSoldiers">2. 現在の最大指揮兵数（スキル補正除く）</label>
-    <input type="number" id="currentSoldiers" placeholder="例: 7200" step="10">
+    <input type="number" id="currentSoldiers" placeholder="例: 6650" step="10">
   </div>
 
   <div class="form-group">
@@ -148,8 +156,8 @@
       <option value="4">★4</option>
       <option value="5">★5</option>
       <option value="6">限界突破</option>
-      <option value="7">極限突破</option>
-      <option value="8" selected>天限突破</option>
+      <option value="7" selected>極限突破</option>
+      <option value="8">天限突破</option>
     </select>
   </div>
 
@@ -163,13 +171,25 @@
   </div>
 
   <div class="checkbox-group">
+    <div class="type-title">5. 武将のタイプ</div>
     <label>
-      <input type="checkbox" id="costUp" checked>
-      極限/天限突破時の「コスト+0.5 ＆ 兵数+200」を選択済み
+      <input type="radio" name="cardType" value="normal" checked>
+      通常の天・極など（★1〜5各+100、限凸+800）
     </label>
     <label>
-      <input type="checkbox" id="isKengou">
-      剣豪武将である（★1〜限界突破まで兵数が増えない）
+      <input type="radio" name="cardType" value="ha">
+      【覇】武将（★1〜限凸まで各+200）
+    </label>
+    <label>
+      <input type="radio" name="cardType" value="kengou">
+      【剣豪】武将（★1〜限凸まで+0）
+    </label>
+  </div>
+
+  <div class="checkbox-group">
+    <label>
+      <input type="checkbox" id="costUp">
+      極限/天限突破時の「コスト+0.5 ＆ 兵数+200」を選択済み
     </label>
   </div>
 
@@ -188,8 +208,8 @@ function judge() {
   const current = parseInt(document.getElementById('currentSoldiers').value, 10);
   const rank = parseInt(document.getElementById('rank').value, 10);
   const expectedBonus = parseInt(document.getElementById('cost').value, 10);
+  const cardType = document.querySelector('input[name="cardType"]:checked').value;
   const isCostUp = document.getElementById('costUp').checked;
-  const isKengou = document.getElementById('isKengou').checked;
   const resultDiv = document.getElementById('result');
 
   if (isNaN(base) || isNaN(current)) {
@@ -201,12 +221,21 @@ function judge() {
 
   // ランクアップによる増加兵数の計算
   let rankBonus = 0;
-  if (isKengou) {
-    // 剣豪は★1～限界突破まで+0、極限突破+800、天限突破+800
+  if (cardType === 'kengou') {
+    // 剣豪：★1～限界突破まで+0、極限突破+800、天限突破+800
     if (rank === 7) rankBonus = 800;
     if (rank === 8) rankBonus = 1600;
+  } else if (cardType === 'ha') {
+    // 覇：★1～限界突破(6段階)まで各+200、極限突破+800、天限突破+800
+    if (rank <= 6) {
+      rankBonus = rank * 200;
+    } else if (rank === 7) {
+      rankBonus = 1200 + 800; // 2000
+    } else if (rank === 8) {
+      rankBonus = 1200 + 800 + 800; // 2800
+    }
   } else {
-    // 通常武将：★1～★5は各+100、限界突破+800、極限突破+800、天限突破+800
+    // 通常：★1～★5各+100、限界突破+800、極限突破+800、天限突破+800
     if (rank <= 5) {
       rankBonus = rank * 100;
     } else if (rank === 6) {
@@ -218,15 +247,13 @@ function judge() {
     }
   }
 
-  // 極限突破の「コスト+0.5 & 兵数+200」
+  // 極限突破・天限突破の「コスト+0.5 & 兵数+200」選択分
   let costUpBonus = 0;
   if (rank >= 7 && isCostUp) {
     costUpBonus = 200;
   }
 
-  // 継承合成なしの場合の理論値
   const normalMax = base + rankBonus + costUpBonus;
-  // 実際の差分
   const diff = current - normalMax;
 
   resultDiv.style.display = 'block';
@@ -239,7 +266,7 @@ function judge() {
       <div class="res-detail">
         ・初期兵数：${base}<br>
         ・ランク/限界突破増加分：+${rankBonus}<br>
-        ・極限+0.5選択分：+${costUpBonus}<br>
+        ・極限コスト+0.5選択分：+${costUpBonus}<br>
         ・通常時の最大兵数：${normalMax}<br>
         ・<strong>現在の兵数との差：+${diff}</strong>
       </div>
@@ -252,7 +279,7 @@ function judge() {
       <div class="res-detail">
         ・初期兵数：${base}<br>
         ・ランク/限界突破増加分：+${rankBonus}<br>
-        ・極限+0.5選択分：+${costUpBonus}<br>
+        ・極限コスト+0.5選択分：+${costUpBonus}<br>
         ・通常時の最大兵数：${normalMax}<br>
         ・<strong>現在の兵数との差：0</strong>
       </div>
@@ -265,7 +292,7 @@ function judge() {
       <div class="res-detail">
         ・通常時の計算値：${normalMax}<br>
         ・現在の兵数：${current}<br>
-        ※「極限のコスト+0.5（兵+200）」のチェック有無や、初期コスト・初期兵数を再確認してください。
+        ※「【覇】武将」の選択や「極限コスト+0.5（兵+200）」のチェック有無を確認してください。
       </div>
     `;
   }
