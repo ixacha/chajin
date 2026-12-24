@@ -25,7 +25,9 @@
   .res-err { background: #fef7e0; border: 2px solid #fbbc04; color: #b06000; }
   .res-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 6px; }
   .res-detail { font-size: 0.85rem; line-height: 1.5; text-align: left; background: rgba(255,255,255,0.8); padding: 8px; border-radius: 4px; margin-top: 8px; }
-  .h-item { display: flex; justify-content: space-between; background: #fff; border: 1px solid #ddd; padding: 7px 10px; border-radius: 4px; margin-bottom: 5px; font-size: 0.85rem; cursor: pointer; }
+  .h-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ddd; padding: 7px 10px; border-radius: 4px; margin-bottom: 5px; font-size: 0.85rem; cursor: pointer; }
+  .h-act { display: flex; align-items: center; gap: 8px; }
+  .btn-del { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; border-radius: 4px; padding: 2px 7px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -79,90 +81,58 @@
   <div class="box" id="historyArea" style="display:none; margin-top:16px;">
     <div class="box-title">🕒 最近の判定履歴（タップで再入力）</div>
     <div id="historyList"></div>
-    <button class="btn-sub" onclick="clearHistory()">履歴を削除</button>
+    <button class="btn-sub" onclick="clearHistory()">履歴をすべて削除</button>
   </div>
 </div>
 <script>
 const presetData = [
   { no: "10014", name: "毛利元就【覇】", base: 4650, cost: 800, type: "ha" },
+  { no: "10046", name: "帰蝶【天】", base: 4100, cost: 700, type: "normal" },
   { no: "10061", name: "前田慶次【天】", base: 4850, cost: 700, type: "normal" },
   { no: "10074", name: "上杉謙信【覇】", base: 4450, cost: 700, type: "ha" }
 ];
-const H_KEY = 'ixa_keisho_h1';
+const H_KEY = 'ixa_keisho_h1', $ = id => document.getElementById(id);
 window.onload = () => { renderPresets(presetData); renderHistory(); };
 function renderPresets(list) {
-  const s = document.getElementById('presetSelect');
-  s.innerHTML = `<option value="">-- 武将を選択（${list.length}件） --</option>`;
-  list.forEach(i => { s.innerHTML += `<option value="${i.no}">No.${i.no} ${i.name}（初期:${i.base}）</option>`; });
+  $('presetSelect').innerHTML = `<option value="">-- 武将を選択（${list.length}件） --</option>` + list.map(i => `<option value="${i.no}">No.${i.no} ${i.name}（初期:${i.base}）</option>`).join('');
 }
 function filterPresets() {
-  const q = document.getElementById('searchBox').value.trim().toLowerCase();
-  const f = presetData.filter(i => i.no.includes(q) || i.name.toLowerCase().includes(q));
+  const q = $('searchBox').value.trim().toLowerCase(), f = presetData.filter(i => i.no.includes(q) || i.name.toLowerCase().includes(q));
   renderPresets(f);
-  if (f.length === 1) { document.getElementById('presetSelect').value = f[0].no; applyPreset(); }
+  if (f.length === 1) { $('presetSelect').value = f[0].no; applyPreset(); }
 }
 function applyPreset() {
-  const item = presetData.find(p => p.no === document.getElementById('presetSelect').value);
-  if (!item) return;
-  document.getElementById('bushoMemo').value = `No.${item.no} ${item.name}`;
-  document.getElementById('baseSoldiers').value = item.base;
-  document.getElementById('cost').value = item.cost;
+  const item = presetData.find(p => p.no === $('presetSelect').value); if (!item) return;
+  $('bushoMemo').value = `No.${item.no} ${item.name}`; $('baseSoldiers').value = item.base; $('cost').value = item.cost;
   document.getElementsByName('cardType').forEach(r => r.checked = (r.value === item.type));
 }
 function judge() {
-  const memo = document.getElementById('bushoMemo').value.trim() || '名称未設定';
-  const base = parseInt(document.getElementById('baseSoldiers').value, 10);
-  const cur = parseInt(document.getElementById('currentSoldiers').value, 10);
-  const rank = parseInt(document.getElementById('rank').value, 10);
-  const exp = parseInt(document.getElementById('cost').value, 10);
-  const type = document.querySelector('input[name="cardType"]:checked').value;
-  const up = document.getElementById('costUp').checked;
-  const res = document.getElementById('result');
-  if (isNaN(base) || isNaN(cur)) { res.className = 'res-err'; res.style.display = 'block'; res.innerHTML = '<div class="res-title">入力エラー</div>兵数を入力してください。'; return; }
-  let rb = 0;
-  if (type === 'kengou') { rb = rank === 7 ? 800 : (rank === 8 ? 1600 : 0); }
-  else if (type === 'ha') { rb = rank <= 6 ? rank * 200 : (rank === 7 ? 2000 : 2800); }
-  else { rb = rank <= 6 ? rank * 100 : (rank === 7 ? 1400 : 2200); }
-  const cb = (rank >= 7 && up) ? 200 : 0;
-  const norm = base + rb + cb;
-  const diff = cur - norm;
+  const memo = $('bushoMemo').value.trim() || '名称未設定', base = +$('baseSoldiers').value, cur = +$('currentSoldiers').value, rank = +$('rank').value, exp = +$('cost').value;
+  const type = document.querySelector('input[name="cardType"]:checked').value, up = $('costUp').checked, res = $('result');
+  if (!base || !cur) { res.className = 'res-err'; res.style.display = 'block'; res.innerHTML = '<div class="res-title">入力エラー</div>兵数を入力してください。'; return; }
+  const rb = type === 'kengou' ? (rank === 7 ? 800 : rank === 8 ? 1600 : 0) : type === 'ha' ? (rank <= 6 ? rank * 200 : rank === 7 ? 2000 : 2800) : (rank <= 6 ? rank * 100 : rank === 7 ? 1400 : 2200);
+  const cb = (rank >= 7 && up) ? 200 : 0, norm = base + rb + cb, diff = cur - norm;
   res.style.display = 'block';
-  const detail = `<div class="res-detail">初期:${base} / ランク増:+${rb} / コスト+0.5:+${cb}<br>通常最大:${norm} / <strong>差分:${diff >= 0 ? '+'+diff : diff}</strong></div>`;
-  if (diff === exp) {
-    res.className = 'res-done';
-    res.innerHTML = `<div class="res-title">✅ 特殊合成（継承）済み</div>継承ボーナス（+${exp}）を確認しました。${detail}`;
-    saveH({ memo, base, cur, rank, cost: exp, type, up, st: '✅済' });
-  } else if (diff === 0) {
-    res.className = 'res-not';
-    res.innerHTML = `<div class="res-title">❌ 未合成（継承なし）</div>通常のランクアップ通りの兵数です。${detail}`;
-    saveH({ memo, base, cur, rank, cost: exp, type, up, st: '❌未' });
-  } else {
-    res.className = 'res-err';
-    res.innerHTML = `<div class="res-title">⚠️ 数値不一致（差: ${diff >= 0 ? '+'+diff : diff}）</div>タイプやコスト+0.5のチェックを確認してください。${detail}`;
-  }
+  const det = `<div class="res-detail">初期:${base} / ランク増:+${rb} / コスト+0.5:+${cb}<br>通常最大:${norm} / <strong>差分:${diff >= 0 ? '+'+diff : diff}</strong></div>`;
+  if (diff === exp) { res.className = 'res-done'; res.innerHTML = `<div class="res-title">✅ 特殊合成（継承）済み</div>継承ボーナス（+${exp}）を確認しました。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '✅済' }); }
+  else if (diff === 0) { res.className = 'res-not'; res.innerHTML = `<div class="res-title">❌ 未合成（継承なし）</div>通常のランクアップ通りの兵数です。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '❌未' }); }
+  else { res.className = 'res-err'; res.innerHTML = `<div class="res-title">⚠️ 数値不一致（差: ${diff >= 0 ? '+'+diff : diff}）</div>タイプやコスト+0.5のチェックを確認してください。${det}`; }
 }
 function saveH(rec) {
   let h = JSON.parse(localStorage.getItem(H_KEY) || '[]').filter(x => !(x.memo === rec.memo && x.base === rec.base));
-  h.unshift(rec); if (h.length > 10) h.pop();
-  localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory();
+  h.unshift(rec); if (h.length > 10) h.pop(); localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory();
 }
 function renderHistory() {
-  const h = JSON.parse(localStorage.getItem(H_KEY) || '[]');
-  const area = document.getElementById('historyArea');
+  const h = JSON.parse(localStorage.getItem(H_KEY) || '[]'), area = $('historyArea');
   if (!h.length) { area.style.display = 'none'; return; }
   area.style.display = 'block';
-  document.getElementById('historyList').innerHTML = h.map((x, i) => `<div class="h-item" onclick="loadH(${i})"><span><strong>${x.st}</strong> ${x.memo}</span><span>再入力 ▶</span></div>`).join('');
+  $('historyList').innerHTML = h.map((x, i) => `<div class="h-item" onclick="loadH(${i})"><span><strong>${x.st}</strong> ${x.memo}</span><span class="h-act"><span style="color:#666;font-size:0.8rem;">再入力 ▶</span><button class="btn-del" onclick="delOne(event,${i})">×</button></span></div>`).join('');
 }
+function delOne(e, i) { e.stopPropagation(); let h = JSON.parse(localStorage.getItem(H_KEY) || '[]'); h.splice(i, 1); localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory(); }
 function loadH(i) {
   const x = JSON.parse(localStorage.getItem(H_KEY) || '[]')[i]; if (!x) return;
-  document.getElementById('bushoMemo').value = x.memo;
-  document.getElementById('baseSoldiers').value = x.base;
-  document.getElementById('currentSoldiers').value = x.cur;
-  document.getElementById('rank').value = x.rank;
-  document.getElementById('cost').value = x.cost;
-  document.getElementById('costUp').checked = x.up;
-  document.getElementsByName('cardType').forEach(r => r.checked = (r.value === x.type));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('bushoMemo').value = x.memo; $('baseSoldiers').value = x.base; $('currentSoldiers').value = x.cur; $('rank').value = x.rank; $('cost').value = x.cost; $('costUp').checked = x.up;
+  document.getElementsByName('cardType').forEach(r => r.checked = (r.value === x.type)); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function clearHistory() { localStorage.removeItem(H_KEY); renderHistory(); }
 </script>
