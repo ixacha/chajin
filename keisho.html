@@ -25,9 +25,14 @@
   .res-err { background: #fef7e0; border: 2px solid #fbbc04; color: #b06000; }
   .res-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 6px; }
   .res-detail { font-size: 0.85rem; line-height: 1.5; text-align: left; background: rgba(255,255,255,0.8); padding: 8px; border-radius: 4px; margin-top: 8px; }
-  .h-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ddd; padding: 7px 10px; border-radius: 4px; margin-bottom: 5px; font-size: 0.85rem; cursor: pointer; }
-  .h-act { display: flex; align-items: center; gap: 8px; }
-  .btn-del { background: #f8d7da; color: #842029; border: 1px solid #f5c2c7; border-radius: 4px; padding: 2px 7px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+  .h-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ddd; padding: 7px 9px; border-radius: 4px; margin-bottom: 5px; font-size: 0.85rem; cursor: pointer; gap: 6px; }
+  .h-info { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+  .h-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bdg { font-size: 0.72rem; font-weight: bold; padding: 2px 5px; border-radius: 3px; white-space: nowrap; }
+  .bdg-ok { background: #e6f4ea; color: #137333; border: 1px solid #a8dab5; }
+  .bdg-no { background: #f1f3f4; color: #5f6368; border: 1px solid #dadce0; }
+  .h-act { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn-del { background: #fff; color: #c5221f; border: 1px solid #f5c2c7; border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -84,6 +89,7 @@
     <button class="btn-sub" onclick="clearHistory()">履歴をすべて削除</button>
   </div>
 </div>
+
 <script>
 const presetData = [
   { no: "10014", name: "毛利元就【覇】", base: 4650, cost: 800, type: "ha" },
@@ -114,8 +120,8 @@ function judge() {
   const cb = (rank >= 7 && up) ? 200 : 0, norm = base + rb + cb, diff = cur - norm;
   res.style.display = 'block';
   const det = `<div class="res-detail">初期:${base} / ランク増:+${rb} / コスト+0.5:+${cb}<br>通常最大:${norm} / <strong>差分:${diff >= 0 ? '+'+diff : diff}</strong></div>`;
-  if (diff === exp) { res.className = 'res-done'; res.innerHTML = `<div class="res-title">✅ 特殊合成（継承）済み</div>継承ボーナス（+${exp}）を確認しました。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '✅済' }); }
-  else if (diff === 0) { res.className = 'res-not'; res.innerHTML = `<div class="res-title">❌ 未合成（継承なし）</div>通常のランクアップ通りの兵数です。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '❌未' }); }
+  if (diff === exp) { res.className = 'res-done'; res.innerHTML = `<div class="res-title">✅ 特殊合成（継承）済み</div>継承ボーナス（+${exp}）を確認しました。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '済' }); }
+  else if (diff === 0) { res.className = 'res-not'; res.innerHTML = `<div class="res-title">❌ 未合成（継承なし）</div>通常のランクアップ通りの兵数です。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '未' }); }
   else { res.className = 'res-err'; res.innerHTML = `<div class="res-title">⚠️ 数値不一致（差: ${diff >= 0 ? '+'+diff : diff}）</div>タイプやコスト+0.5のチェックを確認してください。${det}`; }
 }
 function saveH(rec) {
@@ -126,7 +132,11 @@ function renderHistory() {
   const h = JSON.parse(localStorage.getItem(H_KEY) || '[]'), area = $('historyArea');
   if (!h.length) { area.style.display = 'none'; return; }
   area.style.display = 'block';
-  $('historyList').innerHTML = h.map((x, i) => `<div class="h-item" onclick="loadH(${i})"><span><strong>${x.st}</strong> ${x.memo}</span><span class="h-act"><span style="color:#666;font-size:0.8rem;">再入力 ▶</span><button class="btn-del" onclick="delOne(event,${i})">×</button></span></div>`).join('');
+  $('historyList').innerHTML = h.map((x, i) => {
+    const ok = x.st && x.st.includes('済');
+    const bdg = ok ? '<span class="bdg bdg-ok">合成済</span>' : '<span class="bdg bdg-no">未合成</span>';
+    return `<div class="h-item" onclick="loadH(${i})"><div class="h-info">${bdg}<span class="h-name">${x.memo}</span></div><div class="h-act"><span style="color:#666;font-size:0.78rem;">再入力</span><button class="btn-del" onclick="delOne(event,${i})">削除</button></div></div>`;
+  }).join('');
 }
 function delOne(e, i) { e.stopPropagation(); let h = JSON.parse(localStorage.getItem(H_KEY) || '[]'); h.splice(i, 1); localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory(); }
 function loadH(i) {
