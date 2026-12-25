@@ -134,11 +134,21 @@ function delMyPreset() {
   $('searchBox').value = '';
   renderPresets(getAllPresets());
 }
+
+
 function searchWiki() {
   const q = $('bushoMemo').value.trim();
-  const url = q ? 'https://google.com' + encodeURIComponent('戦国IXA wiki ' + q) : 'https://fandom.com';
+  const g = 'https://' + 'https://google.com';
+  const w = 'https://' + 'https://fandom.com';
+  const url = q ? g + encodeURIComponent('戦国IXA wiki ' + q) : w;
   window.open(url, '_blank');
 }
+
+
+
+
+
+
 function judge() {
   const memo = $('bushoMemo').value.trim() || '名称未設定', base = +$('baseSoldiers').value, cur = +$('currentSoldiers').value, rank = +$('rank').value, exp = +$('cost').value;
   const type = document.querySelector('input[name="cardType"]:checked').value, up = $('costUp').checked, res = $('result');
