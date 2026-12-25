@@ -46,12 +46,19 @@
     <input type="text" id="searchBox" placeholder="武将名やNoで絞り込み" oninput="filterPresets()" style="margin-bottom:6px;">
     <select id="presetSelect" onchange="applyPreset()"><option value="">-- 武将を選択 --</option></select>
   </div>
+
   <div class="form-group">
     <label>武将名（履歴・プリセット登録用）</label>
     <div class="row-flex">
       <input type="text" id="bushoMemo" placeholder="例: 10046 帰蝶">
       <button type="button" class="btn-wiki" onclick="searchWiki()">🔍 Wiki検索</button>
     </div>
+    <div style="font-size: 0.76rem; color: #666; margin-top: 4px;">
+      ※カードNo.（例: 10046）や武将名を入れて検索できます
+    </div>
+  </div>
+
+
   </div>
   <div class="form-group">
     <label>1. 初期指揮兵数（図鑑・Wikiの初期値）</label>
