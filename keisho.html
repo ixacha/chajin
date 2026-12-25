@@ -136,8 +136,10 @@ function delMyPreset() {
 }
 function searchWiki() {
   const q = $('bushoMemo').value.trim();
-  const url = q ? `https://google.com{encodeURIComponent('戦国IXA wiki ' + q)}` : 'https://fandom.com';
+  const url = q ? 'https://google.com' + encodeURIComponent('戦国IXA wiki ' + q) : 'https://fandom.com';
   window.open(url, '_blank');
+}
+
 }
 function judge() {
   const memo = $('bushoMemo').value.trim() || '名称未設定', base = +$('baseSoldiers').value, cur = +$('currentSoldiers').value, rank = +$('rank').value, exp = +$('cost').value;
