@@ -79,7 +79,7 @@
   <div class="box">
     <label style="margin-bottom:0;"><input type="checkbox" id="costUp">極限/天限突破時の「コスト+0.5 ＆ 兵数+200」選択済</label>
   </div>
-  <button class="btn" onclick="calc()">兵数を計算する</button>
+  <button class="btn" onclick="calc()">判定</button>
   <div id="result"></div>
   <div class="box" id="historyArea" style="display:none; margin-top:16px;">
     <div class="box-title">
@@ -106,7 +106,7 @@ function calc() {
   const rb = type === 'kengou' ? (rank === 7 ? 800 : rank === 8 ? 1600 : 0) : type === 'ha' ? (rank <= 6 ? rank * 200 : rank === 7 ? 2000 : 2800) : (rank <= 6 ? rank * 100 : rank === 7 ? 1400 : 2200);
   const cb = (rank >= 7 && up) ? 200 : 0, norm = base + rb + cb, done = norm + exp;
   res.style.display = 'block';
-  res.innerHTML = `<div class="res-grid"><div class="res-card rc-done"><div class="rc-lbl">✅ 特殊合成【済み】</div><div class="rc-val">${done}</div><div class="rc-sub">(+${exp} ボーナス込)</div></div><div class="res-card rc-not"><div class="rc-lbl">❌ 未合成（通常）</div><div class="rc-val">${norm}</div><div class="rc-sub">(ボーナスなし)</div></div></div><div class="res-detail">内訳：初期 ${base} ＋ ランク増 ${rb} ＋ コスト+0.5増 ${cb}</div>`;
+  res.innerHTML = `<div class="res-grid"><div class="res-card rc-done"><div class="rc-lbl">✅ 継承済み</div><div class="rc-val">${done}</div><div class="rc-sub">(+${exp} ボーナス込)</div></div><div class="res-card rc-not"><div class="rc-lbl">❌ 未継承</div><div class="rc-val">${norm}</div><div class="rc-sub">(ボーナスなし)</div></div></div><div class="res-detail">内訳：初期 ${base} ＋ ランク増 ${rb} ＋ コスト+0.5増 ${cb}</div>`;
   saveH({ memo, base, rank, cost: exp, type, up, norm, done });
 }
 function saveH(rec) {
