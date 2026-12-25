@@ -138,12 +138,12 @@ function delMyPreset() {
 
 function searchWiki() {
   const q = $('bushoMemo').value.trim();
-  const g = 'https://' + 'https://google.com';
-  const w = 'https://' + 'https://fandom.com';
+  const h = 'https' + '://';
+  const g = h + 'www' + '.' + 'google' + '.' + 'com' + '/search?q=';
+  const w = h + 'sengokuixa' + '.' + 'fandom' + '.' + 'com' + '/ja/wiki/';
   const url = q ? g + encodeURIComponent('戦国IXA wiki ' + q) : w;
   window.open(url, '_blank');
 }
-
 
 
 
