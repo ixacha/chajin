@@ -34,8 +34,9 @@
   .h-info { display: flex; flex-direction: column; overflow: hidden; }
   .h-name { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .h-nums { font-size: 0.78rem; color: #555; margin-top: 2px; }
-  .h-act { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .btn-del { background: #fff; color: #c5221f; border: 1px solid #f5c2c7; border-radius: 4px; padding: 3px 7px; font-size: 0.75rem; cursor: pointer; }
+  .h-act { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .btn-edit { background: #fff; color: #5c3a21; border: 1px solid #c9b99f; border-radius: 4px; padding: 3px 6px; font-size: 0.72rem; cursor: pointer; }
+  .btn-del { background: #fff; color: #c5221f; border: 1px solid #f5c2c7; border-radius: 4px; padding: 3px 6px; font-size: 0.72rem; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -116,7 +117,18 @@ function renderHistory() {
   const h = JSON.parse(localStorage.getItem(H_KEY) || '[]'), area = $('historyArea');
   if (!h.length) { area.style.display = 'none'; return; }
   area.style.display = 'block';
-  $('historyList').innerHTML = h.map((x, i) => `<div class="h-item" onclick="loadH(${i})"><div class="h-info"><span class="h-name">${x.memo}</span><span class="h-nums">✅済: <strong>${x.done}</strong> ／ ❌未: ${x.norm}</span></div><div class="h-act"><span style="color:#666;font-size:0.78rem;">再入力</span><button class="btn-del" onclick="delOne(event,${i})">削除</button></div></div>`).join('');
+  $('historyList').innerHTML = h.map((x, i) => `<div class="h-item" onclick="loadH(${i})"><div class="h-info"><span class="h-name">${x.memo}</span><span class="h-nums">✅済: <strong>${x.done}</strong> ／ ❌未: ${x.norm}</span></div><div class="h-act"><button class="btn-edit" onclick="editName(event,${i})">名前変更</button><button class="btn-del" onclick="delOne(event,${i})">削除</button></div></div>`).join('');
+}
+function editName(e, i) {
+  e.stopPropagation();
+  let h = JSON.parse(localStorage.getItem(H_KEY) || '[]');
+  if (!h[i]) return;
+  const n = prompt('履歴の表示名を入力してください', h[i].memo);
+  if (n !== null && n.trim() !== '') {
+    h[i].memo = n.trim();
+    localStorage.setItem(H_KEY, JSON.stringify(h));
+    renderHistory();
+  }
 }
 function delOne(e, i) { e.stopPropagation(); let h = JSON.parse(localStorage.getItem(H_KEY) || '[]'); h.splice(i, 1); localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory(); }
 function loadH(i) {
