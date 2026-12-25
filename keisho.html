@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>戦国IXA 継承判定機</title>
+<title>戦国IXA 継承判定機（逆算版）</title>
 <style>
   body { font-family: sans-serif; background: #f4f1ea; color: #333; max-width: 500px; margin: 15px auto; padding: 12px; }
   .card { background: #fff; border: 2px solid #8b7355; border-radius: 8px; padding: 18px; }
@@ -17,44 +17,37 @@
   .box input[type="radio"], .box input[type="checkbox"] { margin-right: 8px; transform: scale(1.2); }
   .btn { width: 100%; padding: 12px; background: #8b3a3a; color: #fff; font-size: 1.05rem; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
   .btn-sub { padding: 5px 10px; background: #eee; color: #555; font-size: 0.8rem; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; margin-top: 6px; }
-  #result { margin-top: 16px; padding: 14px; border-radius: 5px; display: none; text-align: center; }
-  .res-done { background: #e6f4ea; border: 2px solid #34a853; color: #137333; }
-  .res-not { background: #fce8e6; border: 2px solid #ea4335; color: #c5221f; }
-  .res-err { background: #fef7e0; border: 2px solid #fbbc04; color: #b06000; }
-  .res-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 6px; }
-  .res-detail { font-size: 0.85rem; line-height: 1.5; text-align: left; background: rgba(255,255,255,0.8); padding: 8px; border-radius: 4px; margin-top: 8px; }
+  #result { margin-top: 16px; display: none; }
+  .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .res-card { padding: 12px 8px; border-radius: 6px; text-align: center; }
+  .rc-done { background: #e6f4ea; border: 2px solid #34a853; color: #137333; }
+  .rc-not { background: #f8f9fa; border: 2px solid #dadce0; color: #3c4043; }
+  .rc-lbl { font-size: 0.78rem; font-weight: bold; margin-bottom: 4px; }
+  .rc-val { font-size: 1.5rem; font-weight: bold; }
+  .rc-sub { font-size: 0.75rem; margin-top: 2px; }
+  .res-err { background: #fef7e0; border: 2px solid #fbbc04; color: #b06000; padding: 12px; border-radius: 5px; text-align: center; font-weight: bold; }
+  .res-detail { font-size: 0.82rem; color: #555; background: #f9f6f0; border: 1px solid #e0d6c3; padding: 8px; border-radius: 4px; margin-top: 10px; text-align: center; line-height: 1.5; }
   .h-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ddd; padding: 7px 9px; border-radius: 4px; margin-bottom: 5px; font-size: 0.85rem; cursor: pointer; gap: 6px; }
-  .h-info { display: flex; align-items: center; gap: 6px; overflow: hidden; }
-  .h-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bdg { font-size: 0.72rem; font-weight: bold; padding: 2px 5px; border-radius: 3px; white-space: nowrap; }
-  .bdg-ok { background: #e6f4ea; color: #137333; border: 1px solid #a8dab5; }
-  .bdg-no { background: #f1f3f4; color: #5f6368; border: 1px solid #dadce0; }
+  .h-info { display: flex; flex-direction: column; overflow: hidden; }
+  .h-name { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-nums { font-size: 0.78rem; color: #555; margin-top: 2px; }
   .h-act { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .btn-del { background: #fff; color: #c5221f; border: 1px solid #f5c2c7; border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; cursor: pointer; }
+  .btn-del { background: #fff; color: #c5221f; border: 1px solid #f5c2c7; border-radius: 4px; padding: 3px 7px; font-size: 0.75rem; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="card">
   <h1>戦国IXA 継承判定機</h1>
-  <div class="box">
-    <div class="box-title">🔍 プリセットから自動入力（任意）</div>
-    <input type="text" id="searchBox" placeholder="武将名やNoで絞り込み" oninput="filterPresets()" style="margin-bottom:6px;">
-    <select id="presetSelect" onchange="applyPreset()"><option value="">-- 武将を選択 --</option></select>
-  </div>
   <div class="form-group">
     <label>武将名メモ（履歴保存用・任意）</label>
     <input type="text" id="bushoMemo" placeholder="例: 10046 帰蝶">
   </div>
   <div class="form-group">
-    <label>1. 初期指揮兵数（図鑑・Wikiの初期値）</label>
-    <input type="number" id="baseSoldiers" placeholder="例: 4100" step="10">
-  </div>
-  <div class="form-group">
-    <label>2. 現在の最大指揮兵数（カード表示の最大値）</label>
+    <label>1. 現在の最大指揮兵数（カード表示値）</label>
     <input type="number" id="currentSoldiers" placeholder="例: 6400" step="10">
   </div>
   <div class="form-group">
-    <label>3. 現在のランク</label>
+    <label>2. 現在のランク</label>
     <select id="rank">
       <option value="0">★0</option><option value="1">★1</option><option value="2">★2</option>
       <option value="3">★3</option><option value="4">★4</option><option value="5">★5</option>
@@ -62,7 +55,7 @@
     </select>
   </div>
   <div class="form-group">
-    <label>4. 武将の「初期」コスト</label>
+    <label>3. 武将の「初期」コスト</label>
     <select id="cost">
       <option value="500">コスト 3.0 未満（+500）</option>
       <option value="700" selected>コスト 3.0 以上 ～ 5.0 未満（+700）</option>
@@ -70,7 +63,7 @@
     </select>
   </div>
   <div class="box">
-    <div class="box-title">5. 武将のタイプ</div>
+    <div class="box-title">4. 武将のタイプ</div>
     <label><input type="radio" name="cardType" value="normal" checked>通常の天・極（★1〜限凸まで各+100）</label>
     <label><input type="radio" name="cardType" value="ha">【覇】武将（★1〜限凸まで各+200）</label>
     <label><input type="radio" name="cardType" value="kengou">【剣豪】武将（★1〜限凸まで+0）</label>
@@ -78,67 +71,44 @@
   <div class="box">
     <label><input type="checkbox" id="costUp">極限/天限突破時の「コスト+0.5 ＆ 兵数+200」選択済</label>
   </div>
-  <button class="btn" onclick="judge()">判定する</button>
+  <button class="btn" onclick="calc()">元の初期兵数を逆算する</button>
   <div id="result"></div>
   <div class="box" id="historyArea" style="display:none; margin-top:16px;">
-    <div class="box-title">🕒 最近の判定履歴（タップで再入力）</div>
+    <div class="box-title">🕒 最近の逆算履歴（タップで再入力）</div>
     <div id="historyList"></div>
     <button class="btn-sub" onclick="clearHistory()">履歴をすべて削除</button>
   </div>
 </div>
 
 <script>
-const presetData = [
-  { no: "10014", name: "毛利元就【覇】", base: 4650, cost: 800, type: "ha" },
-  { no: "10046", name: "帰蝶【天】", base: 4100, cost: 700, type: "normal" },
-  { no: "10061", name: "前田慶次【天】", base: 4850, cost: 700, type: "normal" },
-  { no: "10074", name: "上杉謙信【覇】", base: 4450, cost: 700, type: "ha" }
-];
-const H_KEY = 'ixa_keisho_h1', $ = id => document.getElementById(id);
-window.onload = () => { renderPresets(presetData); renderHistory(); };
-function renderPresets(list) {
-  $('presetSelect').innerHTML = `<option value="">-- 武将を選択（${list.length}件） --</option>` + list.map(i => `<option value="${i.no}">No.${i.no} ${i.name}（初期:${i.base}）</option>`).join('');
-}
-function filterPresets() {
-  const q = $('searchBox').value.trim().toLowerCase(), f = presetData.filter(i => i.no.includes(q) || i.name.toLowerCase().includes(q));
-  renderPresets(f);
-  if (f.length === 1) { $('presetSelect').value = f[0].no; applyPreset(); }
-}
-function applyPreset() {
-  const item = presetData.find(p => p.no === $('presetSelect').value); if (!item) return;
-  $('bushoMemo').value = `No.${item.no} ${item.name}`; $('baseSoldiers').value = item.base; $('cost').value = item.cost;
-  document.getElementsByName('cardType').forEach(r => r.checked = (r.value === item.type));
-}
-function judge() {
-  const memo = $('bushoMemo').value.trim() || '名称未設定', base = +$('baseSoldiers').value, cur = +$('currentSoldiers').value, rank = +$('rank').value, exp = +$('cost').value;
+const H_KEY = 'ixa_keisho_rev1', $ = id => document.getElementById(id);
+window.onload = () => { renderHistory(); };
+function calc() {
+  const memo = $('bushoMemo').value.trim() || '名称未設定', cur = +$('currentSoldiers').value, rank = +$('rank').value, exp = +$('cost').value;
   const type = document.querySelector('input[name="cardType"]:checked').value, up = $('costUp').checked, res = $('result');
-  if (!base || !cur) { res.className = 'res-err'; res.style.display = 'block'; res.innerHTML = '<div class="res-title">入力エラー</div>兵数を入力してください。'; return; }
+  if (!cur) { res.style.display = 'block'; res.innerHTML = '<div class="res-err">現在の最大指揮兵数を入力してください。</div>'; return; }
   const rb = type === 'kengou' ? (rank === 7 ? 800 : rank === 8 ? 1600 : 0) : type === 'ha' ? (rank <= 6 ? rank * 200 : rank === 7 ? 2000 : 2800) : (rank <= 6 ? rank * 100 : rank === 7 ? 1400 : 2200);
-  const cb = (rank >= 7 && up) ? 200 : 0, norm = base + rb + cb, diff = cur - norm;
+  const cb = (rank >= 7 && up) ? 200 : 0;
+  const baseIfNot = cur - rb - cb;
+  const baseIfDone = baseIfNot - exp;
   res.style.display = 'block';
-  const det = `<div class="res-detail">初期:${base} / ランク増:+${rb} / コスト+0.5:+${cb}<br>通常最大:${norm} / <strong>差分:${diff >= 0 ? '+'+diff : diff}</strong></div>`;
-  if (diff === exp) { res.className = 'res-done'; res.innerHTML = `<div class="res-title">✅ 特殊合成（継承）済み</div>継承ボーナス（+${exp}）を確認しました。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '済' }); }
-  else if (diff === 0) { res.className = 'res-not'; res.innerHTML = `<div class="res-title">❌ 未合成（継承なし）</div>通常のランクアップ通りの兵数です。${det}`; saveH({ memo, base, cur, rank, cost: exp, type, up, st: '未' }); }
-  else { res.className = 'res-err'; res.innerHTML = `<div class="res-title">⚠️ 数値不一致（差: ${diff >= 0 ? '+'+diff : diff}）</div>タイプやコスト+0.5のチェックを確認してください。${det}`; }
+  res.innerHTML = `<div class="res-grid"><div class="res-card rc-done"><div class="rc-lbl">✅ 特殊合成【済み】なら</div><div class="rc-val">${baseIfDone}</div><div class="rc-sub">が元の初期兵数</div></div><div class="res-card rc-not"><div class="rc-lbl">❌ 未合成（通常）なら</div><div class="rc-val">${baseIfNot}</div><div class="rc-sub">が元の初期兵数</div></div></div><div class="res-detail">現在兵数 ${cur} から「ランク増 ${rb} ＋ コスト増 ${cb}」を差し引き、<br>さらに合成済みの場合は「ボーナス ${exp}」を引いた初期値です。</div>`;
+  saveH({ memo, cur, rank, cost: exp, type, up, baseIfDone, baseIfNot });
 }
 function saveH(rec) {
-  let h = JSON.parse(localStorage.getItem(H_KEY) || '[]').filter(x => !(x.memo === rec.memo && x.base === rec.base));
+  let h = JSON.parse(localStorage.getItem(H_KEY) || '[]').filter(x => !(x.memo === rec.memo && x.cur === rec.cur));
   h.unshift(rec); if (h.length > 10) h.pop(); localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory();
 }
 function renderHistory() {
   const h = JSON.parse(localStorage.getItem(H_KEY) || '[]'), area = $('historyArea');
   if (!h.length) { area.style.display = 'none'; return; }
   area.style.display = 'block';
-  $('historyList').innerHTML = h.map((x, i) => {
-    const ok = x.st && x.st.includes('済');
-    const bdg = ok ? '<span class="bdg bdg-ok">合成済</span>' : '<span class="bdg bdg-no">未合成</span>';
-    return `<div class="h-item" onclick="loadH(${i})"><div class="h-info">${bdg}<span class="h-name">${x.memo}</span></div><div class="h-act"><span style="color:#666;font-size:0.78rem;">再入力</span><button class="btn-del" onclick="delOne(event,${i})">削除</button></div></div>`;
-  }).join('');
+  $('historyList').innerHTML = h.map((x, i) => `<div class="h-item" onclick="loadH(${i})"><div class="h-info"><span class="h-name">${x.memo}（現在:${x.cur}）</span><span class="h-nums">✅済なら初期: <strong>${x.baseIfDone}</strong> ／ ❌未なら初期: ${x.baseIfNot}</span></div><div class="h-act"><span style="color:#666;font-size:0.78rem;">再入力</span><button class="btn-del" onclick="delOne(event,${i})">削除</button></div></div>`).join('');
 }
 function delOne(e, i) { e.stopPropagation(); let h = JSON.parse(localStorage.getItem(H_KEY) || '[]'); h.splice(i, 1); localStorage.setItem(H_KEY, JSON.stringify(h)); renderHistory(); }
 function loadH(i) {
   const x = JSON.parse(localStorage.getItem(H_KEY) || '[]')[i]; if (!x) return;
-  $('bushoMemo').value = x.memo; $('baseSoldiers').value = x.base; $('currentSoldiers').value = x.cur; $('rank').value = x.rank; $('cost').value = x.cost; $('costUp').checked = x.up;
+  $('bushoMemo').value = x.memo; $('currentSoldiers').value = x.cur; $('rank').value = x.rank; $('cost').value = x.cost; $('costUp').checked = x.up;
   document.getElementsByName('cardType').forEach(r => r.checked = (r.value === x.type)); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function clearHistory() { localStorage.removeItem(H_KEY); renderHistory(); }
